@@ -13,10 +13,19 @@ public class FaultService {
 
     private static final Logger log = LoggerFactory.getLogger(FaultService.class);
 
+    @Value("${fail.mode.flight:true}")
+    private boolean failFlight;
+
+    @Value("${fail.mode.sell:true}")
+    private boolean failSell;
+
     @Value("${omission.probability:0.2}")
     private volatile double omissionProbability;
 
     public void maybeOmission(){
+        if (!failFlight){
+            return;
+        }
         if (ThreadLocalRandom.current().nextDouble() < omissionProbability){
             log.error("OMISSAO");
             while (true) {
@@ -36,15 +45,19 @@ public class FaultService {
     @Value("${time.duration.millis:10000}")
     private volatile long timeDurationMillis;
 
+
     private volatile long timeFailureUntil = 0L;
 
     public void maybeTime(){
+        if (!failSell){
+            return;
+        }
         long now = System.currentTimeMillis();
 
         if (now < timeFailureUntil) {
             long remainingMillis = timeFailureUntil - now;
             double remainingSeconds = remainingMillis / 1000.0;
-            log.warn("Aatraso ativo, faltam {}s ate acabar",remainingSeconds);
+            log.warn("Atraso ativo, faltam {}s ate acabar",remainingSeconds);
             sleep(timeDelayMillis);
             return;
         }
