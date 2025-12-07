@@ -4,9 +4,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.concurrent.TimeUnit;
 
 @Service
 public class FaultService {
@@ -22,17 +21,15 @@ public class FaultService {
     @Value("${omission.probability:0.2}")
     private volatile double omissionProbability;
 
-    public void maybeOmission(){
-        if (!failFlight){
-            return;
-        }
-        if (ThreadLocalRandom.current().nextDouble() < omissionProbability){
-            log.error("OMISSAO");
-            while (true) {
-                try {
-                    Thread.sleep(1000);
-                } catch (InterruptedException ignored) {}
-            }
+    public void maybeOmission() {
+        if (!failFlight) return;
+
+        if (ThreadLocalRandom.current().nextDouble() < omissionProbability) {
+            log.error("OMISSAO SIMULADA");
+            CompletableFuture<Void> never = new CompletableFuture<>();
+            try {
+                never.get();
+            } catch (Exception ignored) {}
         }
     }
 
