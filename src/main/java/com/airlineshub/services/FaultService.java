@@ -21,15 +21,16 @@ public class FaultService {
     @Value("${omission.probability:0.2}")
     private volatile double omissionProbability;
 
-    public void maybeOmission() {
+    public void maybeOmission(){
         if (!failFlight) return;
 
         if (ThreadLocalRandom.current().nextDouble() < omissionProbability) {
             log.error("OMISSAO SIMULADA");
-            CompletableFuture<Void> never = new CompletableFuture<>();
-            try {
-                never.get();
-            } catch (Exception ignored) {}
+            try{
+                Thread.sleep(15000);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
         }
     }
 
